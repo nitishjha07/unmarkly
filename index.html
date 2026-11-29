@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unmarkly – Remove the mark. Keep the moment.</title>
+<meta name="description" content="Free video watermark remover that runs in your browser. For videos you own or have permission to edit.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B10;--s:#14141c;--line:#262633;--text:#F2F2F7;--muted:#9a9aae;--a:#8B5CF6;--a2:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:18px}nav a:hover{color:var(--text)}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--text)!important;margin:0!important}
+.logo i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--a);margin-right:8px}
+h1{font-size:clamp(40px,9vw,84px);line-height:1;letter-spacing:-.04em;font-weight:800;margin:48px 0 20px}
+h1 span{display:block;color:var(--muted)}
+.sub{max-width:56ch;color:var(--muted);font-size:18px;margin:0 0 28px}
+.badge{display:inline-block;border:1px solid #3b2d6b;color:var(--a2);border-radius:99px;padding:4px 12px;font-size:13px;margin-bottom:8px}
+.drop{position:relative;border:1.5px dashed #4a3a80;border-radius:20px;background:radial-gradient(120% 140% at 50% 0%,#1b1530,var(--s));padding:36px 20px;text-align:center}
+.drop.over{border-color:var(--a)}.drop:focus-within{outline:2px solid var(--a2);outline-offset:3px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop b{display:block;font-size:20px}.drop small{color:var(--muted)}
+.btn{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:12px;background:var(--a);color:#fff;font-weight:600;pointer-events:none}
+#tool{display:none;margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--s);padding:16px}
+.step{color:var(--muted);font-size:14px;margin:0 0 10px}
+.stage{position:relative;background:#000;border-radius:10px;overflow:hidden;line-height:0}
+#view{width:100%;max-height:60vh;object-fit:contain;touch-action:none;cursor:crosshair}
+label.own{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:14px;cursor:pointer}
+label.own input{margin-top:4px;accent-color:var(--a);width:18px;height:18px;flex:none}
+button.go,a.dl{display:block;width:100%;margin-top:14px;padding:14px;border-radius:12px;border:0;background:var(--a);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+button.go:disabled{background:#2a2a3a;color:#6d6d82;cursor:not-allowed}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-top:14px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--a)}
+#msg{margin:10px 0 0;font-size:14px;color:var(--a2);min-height:1.4em}
+#res{display:none;margin-top:18px}#res video{width:100%;border-radius:10px;background:#000}
+section{padding:72px 0 0}
+h2{font-size:clamp(26px,5vw,38px);letter-spacing:-.03em;line-height:1.15;margin:0 0 24px;max-width:22ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border-top:1px solid var(--line)}
+.grid div{padding:20px 24px 20px 0;border-bottom:1px solid var(--line)}
+.grid h3{margin:0 0 4px;font-size:17px}.grid p{margin:0;color:var(--muted);font-size:15px}
+.note{background:var(--s);border:1px solid var(--line);border-left:3px solid var(--a);border-radius:12px;padding:20px 24px}
+.note h2{font-size:22px;margin-bottom:8px;max-width:none}.note p{margin:0 0 10px;color:var(--muted)}.note p:last-child{margin:0}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:8px 0 0}
+footer{padding:72px 0 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><a class="logo" href="#"><i></i>Unmarkly</a><div><a href="#features">Features</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></div></nav>
+
+<header>
+<span class="badge">Free trial · no signup</span>
+<h1>Your videos.<span>No unwanted marks.</span></h1>
+<p class="sub">Remove watermarks, logos and text overlays from videos you own or have permission to edit. It runs in your browser, so your video never gets uploaded.</p>
+
+<div class="drop" id="drop">
+<input type="file" id="in" accept="video/*" aria-label="Upload your video">
+<b>Drop your video here</b><small>MP4, MOV or WebM</small><br><span class="btn">Upload your video</span>
+</div>
+
+<div id="tool">
+<p class="step" id="step">Drag on the video to draw a box around the mark.</p>
+<div class="stage"><canvas id="view"></canvas></div>
+<label class="own"><input type="checkbox" id="ok"><span>I own this video or have permission from the rights holder to remove the mark.</span></label>
+<button class="go" id="go" disabled>Remove mark</button>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<p id="msg" role="status"></p>
+<div id="res"><video id="rv" controls playsinline></video><a class="dl" id="dl" download="unmarkly-clean.webm">Download video</a></div>
+</div>
+</header>
+
+<section id="features">
+<h2>Clean up a video without an editing suite</h2>
+<div class="grid">
+<div><h3>Watermark and logo removal</h3><p>Cover a mark by rebuilding the area from the pixels around it.</p></div>
+<div><h3>Text overlay removal</h3><p>Clear captions and burned-in text in a fixed position.</p></div>
+<div><h3>Audio kept</h3><p>Your soundtrack is carried over to the new file.</p></div>
+<div><h3>Before and after</h3><p>Watch the result next to your original before you download.</p></div>
+<div><h3>Private by design</h3><p>Everything happens on your device. Nothing is uploaded.</p></div>
+<div><h3>Free to try</h3><p>No account, no payment during the trial.</p></div>
+</div>
+</section>
+
+<section>
+<div class="note">
+<h2>What to expect</h2>
+<p>This trial fills the box you draw using nearby pixels and a soft blur. It works best on small marks over simple backgrounds, and the area can look smudged on moving or detailed scenes.</p>
+<p>The video is processed at playback speed, so a 2-minute clip takes about 2 minutes. Keep the tab open and use Chrome or Edge on a computer for the best results. Output is a WebM file.</p>
+<p>Use Unmarkly only for your own content or content you have permission to edit. Removing ownership marks from someone else’s work isn’t allowed.</p>
+</div>
+</section>
+
+<section id="faq">
+<h2>Questions</h2>
+<details><summary>Is my video uploaded anywhere?</summary><p>No. Processing happens in your browser and the file stays on your device.</p></details>
+<details><summary>Can I remove a moving watermark?</summary><p>Not in this trial. It handles marks that stay in one place.</p></details>
+<details><summary>Why is the result WebM?</summary><p>Browsers can record WebM natively. Convert it to MP4 with any free converter if you need to.</p></details>
+</section>
+
+<section id="privacy">
+<h2>Privacy</h2>
+<p style="color:var(--muted);max-width:60ch">Unmarkly collects no personal data, sets no accounts and sends your videos nowhere. All processing runs locally in your browser.</p>
+</section>
+
+<footer><span>© 2026 Unmarkly</span><span>Remove the mark. Keep the moment.</span></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const drop=$('drop'),inp=$('in'),tool=$('tool'),view=$('view'),vc=view.getContext('2d'),ok=$('ok'),go=$('go'),msg=$('msg'),bar=$('bar'),fill=$('fill');
+let v=null,sel=null,busy=false,url=null;
+
+function drawBase(){
+  vc.drawImage(v,0,0,view.width,view.height);
+  if(sel){vc.fillStyle='rgba(139,92,246,.25)';vc.fillRect(sel.x,sel.y,sel.w,sel.h);
+    vc.strokeStyle='#a78bfa';vc.lineWidth=Math.max(2,view.width/400);vc.strokeRect(sel.x,sel.y,sel.w,sel.h)}
+}
+function load(f){
+  tool.style.display='block';$('res').style.display='none';sel=null;go.disabled=true;ok.checked=false;
+  if(!f||!f.type.startsWith('video/')){msg.textContent='Choose a video file (MP4, MOV or WebM).';return}
+  msg.textContent='';if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+  v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=url;
+  v.onloadeddata=()=>{view.width=v.videoWidth;view.height=v.videoHeight;v.currentTime=Math.min(0.1,v.duration/2)};
+  v.onseeked=()=>{if(!busy)drawBase()};
+  v.onerror=()=>{msg.textContent='This browser can’t open that video. Try an MP4 or WebM file.'};
+  tool.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+inp.onchange=()=>load(inp.files[0]);
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',x=>{x.preventDefault();load(x.dataTransfer.files[0])});
+
+let start=null;
+function pt(e){const r=view.getBoundingClientRect(),s=view.width/r.width,sy=view.height/r.height;
+  const rw=Math.min(r.width,r.height*view.width/view.height),rh=rw*view.height/view.width;
+  const ox=(r.width-rw)/2,oy=(r.height-rh)/2,k=view.width/rw;
+  return{x:Math.max(0,Math.min(view.width,(e.clientX-r.left-ox)*k)),y:Math.max(0,Math.min(view.height,(e.clientY-r.top-oy)*k))}}
+view.onpointerdown=e=>{if(busy||!v)return;view.setPointerCapture(e.pointerId);start=pt(e)};
+view.onpointermove=e=>{if(!start)return;const p=pt(e);
+  sel={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};drawBase()};
+view.onpointerup=()=>{start=null;if(sel&&(sel.w<4||sel.h<4))sel=null;drawBase();upd()};
+ok.onchange=upd;
+function upd(){go.disabled=busy||!(ok.checked&&sel);
+  $('step').textContent=sel?'Box set. Confirm permission, then remove the mark.':'Drag on the video to draw a box around the mark.'}
+
+function patch(c,r){
+  const x=Math.round(r.x),y=Math.round(r.y),w=Math.round(r.w),h=Math.round(r.h);
+  const pad=Math.max(2,Math.round(Math.min(w,h)*.15));
+  const sy=y-h-pad>=0?y-h-pad:Math.min(c.canvas.height-h,y+h+pad);
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.filter='blur('+Math.max(2,Math.round(Math.min(w,h)/12))+'px)';
+  c.drawImage(c.canvas,x,sy,w,h,x-2,y-2,w+4,h+4);c.restore();c.filter='none';
+}
+
+go.onclick=async()=>{
+  if(!sel||!v)return;busy=true;go.disabled=true;bar.style.display='block';fill.style.width='0';$('res').style.display='none';
+  msg.textContent='Processing at playback speed. Keep this tab open.';
+  const out=document.createElement('canvas');out.width=view.width;out.height=view.height;
+  const c=out.getContext('2d');
+  const stream=out.captureStream(30);
+  try{const ac=new AudioContext();await ac.resume();const src=ac.createMediaElementSource(v);
+    const d=ac.createMediaStreamDestination();src.connect(d);d.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+  const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!mime){msg.textContent='This browser can’t record video. Use Chrome or Edge on a computer.';busy=false;upd();return}
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'}),u=URL.createObjectURL(b);
+    $('rv').src=u;$('dl').href=u;$('res').style.display='block';bar.style.display='none';
+    msg.textContent='Done. Check the result before you download.';busy=false;upd();$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  const frame=()=>{c.drawImage(v,0,0,out.width,out.height);patch(c,sel);vc.drawImage(out,0,0);
+    fill.style.width=(v.currentTime/v.duration*100)+'%';
+    if(!v.ended)(v.requestVideoFrameCallback?v.requestVideoFrameCallback(frame):requestAnimationFrame(frame))};
+  v.onended=()=>setTimeout(()=>rec.stop(),200);
+  v.currentTime=0;await new Promise(r=>{v.onseeked=r});v.onseeked=null;
+  rec.start(500);
+  try{await v.play();frame()}catch(e){msg.textContent='Playback was blocked. Click Remove mark again.';rec.stop();busy=false;upd()}
+};
+</script>
+</body>
+</html>
